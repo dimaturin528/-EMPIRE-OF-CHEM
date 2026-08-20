@@ -1,0 +1,2085 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🧪 EMPIRE ⚗️ OF CHEM — МЕГА-СТРАТЕГИЯ v4.0</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+        }
+        body {
+            background: #0a0c0a;
+            color: #b7f0b7;
+            font-family: 'Courier New', monospace;
+            min-height: 100vh;
+            padding: 8px;
+        }
+        .game {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: #111811;
+            border: 2px solid #2d5e2d;
+            border-radius: 20px;
+            padding: 16px;
+            box-shadow: 0 0 50px rgba(0, 255, 0, 0.06);
+        }
+        h1 {
+            text-align: center;
+            color: #8bc34a;
+            text-shadow: 0 0 20px #3f7f3f;
+            font-size: 26px;
+            letter-spacing: 10px;
+            margin-bottom: 4px;
+        }
+        .subtitle {
+            text-align: center;
+            color: #4f7f4f;
+            font-size: 11px;
+            letter-spacing: 6px;
+            margin-bottom: 12px;
+        }
+        .header-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+            gap: 4px;
+            background: #1a241a;
+            padding: 8px 12px;
+            border-radius: 14px;
+            margin-bottom: 10px;
+            font-size: 11px;
+        }
+        .header-grid div {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .header-grid .label {
+            color: #5f7f5f;
+            font-size: 8px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .header-grid .value {
+            font-weight: bold;
+            font-size: 15px;
+        }
+        .header-grid .value.gold {
+            color: #ffd966;
+        }
+        .header-grid .value.danger {
+            color: #ff7a7a;
+        }
+        .header-grid .value.purple {
+            color: #c084fc;
+        }
+        .header-grid .value.blue {
+            color: #66b3ff;
+        }
+        .header-grid .value.green {
+            color: #66ff99;
+        }
+        .main-grid {
+            display: grid;
+            grid-template-columns: 2.5fr 1.5fr;
+            gap: 12px;
+        }
+        @media (max-width: 900px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* ЛЕВАЯ ПАНЕЛЬ */
+        .left-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .res-panel {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 5px;
+            background: #1a241a;
+            padding: 10px;
+            border-radius: 14px;
+        }
+        .res-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 4px 10px;
+            background: #0e140e;
+            border-radius: 30px;
+            border-left: 3px solid #5f9f5f;
+            font-size: 12px;
+        }
+        .res-label {
+            color: #7fa07f;
+        }
+        .res-value {
+            font-weight: bold;
+        }
+        .res-value.gold {
+            color: #ffd966;
+        }
+        .res-value.danger {
+            color: #ff7a7a;
+        }
+        .res-value.purple {
+            color: #c084fc;
+        }
+        .res-value.blue {
+            color: #66b3ff;
+        }
+        .res-value.green {
+            color: #66ff99;
+        }
+
+        /* Мини-игра */
+        .mini-game-area {
+            background: #0c110c;
+            border-radius: 12px;
+            padding: 10px;
+            text-align: center;
+            border: 2px solid #2f5f2f;
+        }
+        .mini-game-area .target {
+            font-size: 28px;
+            font-weight: bold;
+            color: #ffd966;
+            cursor: pointer;
+            padding: 6px;
+            display: inline-block;
+            transition: 0.1s;
+        }
+        .mini-game-area .target:hover {
+            transform: scale(1.1);
+            color: #ffe066;
+        }
+        .mini-game-area .timer {
+            font-size: 18px;
+            color: #ff7a7a;
+        }
+
+        /* Кнопки */
+        .btn-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 5px;
+        }
+        @media (max-width: 600px) {
+            .btn-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+        .btn {
+            background: #1e3a1e;
+            border: 2px solid #3a7a3a;
+            color: #c6f0c6;
+            padding: 8px 4px;
+            border-radius: 30px;
+            font-family: inherit;
+            font-weight: bold;
+            font-size: 11px;
+            cursor: pointer;
+            transition: 0.15s;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .btn:hover {
+            background: #2d5a2d;
+            border-color: #6fcf6f;
+            box-shadow: 0 0 20px #2f7f2f33;
+            transform: scale(1.03);
+        }
+        .btn:active {
+            transform: scale(0.96);
+        }
+        .btn.danger {
+            border-color: #8f3f3f;
+            color: #f0b0b0;
+        }
+        .btn.danger:hover {
+            background: #5a2d2d;
+        }
+        .btn.purple {
+            border-color: #7f5faf;
+            color: #d4b8ff;
+        }
+        .btn.purple:hover {
+            background: #3f2f5f;
+        }
+        .btn.gold {
+            border-color: #bf9f3f;
+            color: #ffe8a0;
+        }
+        .btn.gold:hover {
+            background: #5f4f1f;
+        }
+        .btn.blue {
+            border-color: #3f7fbf;
+            color: #80c0ff;
+        }
+        .btn.blue:hover {
+            background: #1f3f5f;
+        }
+        .btn.orange {
+            border-color: #bf7f3f;
+            color: #ffd0a0;
+        }
+        .btn.orange:hover {
+            background: #5f3f1f;
+        }
+        .btn:disabled {
+            opacity: 0.3;
+            pointer-events: none;
+        }
+
+        .btn-row {
+            display: flex;
+            gap: 5px;
+            flex-wrap: wrap;
+        }
+        .btn-row .btn {
+            flex: 1;
+        }
+
+        /* Лог */
+        .log {
+            background: #0c110c;
+            border-radius: 12px;
+            padding: 8px 12px;
+            min-height: 60px;
+            font-size: 11px;
+            color: #8fc98f;
+            border-left: 3px solid #3f7f3f;
+            max-height: 130px;
+            overflow-y: auto;
+            margin-top: 6px;
+        }
+        .log span {
+            display: block;
+            border-bottom: 1px solid #1a2a1a;
+            padding: 2px 0;
+        }
+        .log .important {
+            color: #ffcc66;
+        }
+        .log .bad {
+            color: #ff7a7a;
+        }
+        .log .good {
+            color: #66ff99;
+        }
+
+        /* ПРАВАЯ ПАНЕЛЬ */
+        .right-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        /* Джейси */
+        .jesse-panel {
+            background: #1a1a2a;
+            border: 1px solid #5f4f8f;
+            border-radius: 14px;
+            padding: 10px 14px;
+        }
+        .jesse-panel .name {
+            color: #c084fc;
+            font-weight: bold;
+            font-size: 13px;
+        }
+        .jesse-bar {
+            background: #2a1f2a;
+            border-radius: 8px;
+            height: 10px;
+            margin: 3px 0;
+            overflow: hidden;
+        }
+        .jesse-bar .fill {
+            height: 100%;
+            border-radius: 8px;
+            transition: width 0.3s;
+        }
+        .jesse-bar .fill.morale {
+            background: linear-gradient(90deg, #8f4f8f, #c084fc);
+        }
+        .jesse-bar .fill.loyalty {
+            background: linear-gradient(90deg, #4f6f8f, #66b3ff);
+        }
+        .jesse-status {
+            font-size: 11px;
+            color: #9f8faf;
+        }
+        .jesse-stats {
+            font-size: 10px;
+            color: #6f5f8f;
+            margin-top: 2px;
+        }
+
+        /* Вкладки */
+        .tabs {
+            display: flex;
+            gap: 3px;
+            flex-wrap: wrap;
+        }
+        .tab-btn {
+            padding: 4px 12px;
+            border-radius: 16px;
+            border: 2px solid #2f4f2f;
+            background: #0e140e;
+            color: #7fa07f;
+            font-family: inherit;
+            font-size: 10px;
+            cursor: pointer;
+            transition: 0.15s;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .tab-btn.active {
+            border-color: #5fcf5f;
+            background: #1f3a1f;
+            color: #b7f0b7;
+        }
+        .tab-btn:hover {
+            border-color: #5faf5f;
+        }
+        .tab-content {
+            display: none;
+            background: #0f170f;
+            border-radius: 12px;
+            padding: 10px;
+            border: 1px solid #1f3f1f;
+            max-height: 320px;
+            overflow-y: auto;
+            font-size: 11px;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        .tab-content .item {
+            display: flex;
+            justify-content: space-between;
+            padding: 3px 0;
+            border-bottom: 1px solid #1a2a1a;
+            font-size: 11px;
+            align-items: center;
+        }
+        .tab-content .item .name {
+            color: #8fc98f;
+        }
+        .tab-content .item .price {
+            color: #ffd966;
+        }
+        .tab-content .item .owned {
+            color: #66b3ff;
+        }
+        .btn-buy {
+            background: #1e3a1e;
+            border: 1px solid #3a7a3a;
+            color: #c6f0c6;
+            padding: 2px 10px;
+            border-radius: 12px;
+            font-family: inherit;
+            font-size: 9px;
+            cursor: pointer;
+            transition: 0.15s;
+        }
+        .btn-buy:hover {
+            background: #2d5a2d;
+            border-color: #6fcf6f;
+        }
+        .btn-buy:disabled {
+            opacity: 0.3;
+            pointer-events: none;
+        }
+
+        /* Карта */
+        .map-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 6px;
+            margin: 4px 0;
+        }
+        .map-district {
+            padding: 8px;
+            border-radius: 10px;
+            border: 2px solid #2f4f2f;
+            background: #0e140e;
+            text-align: center;
+            font-size: 10px;
+            cursor: pointer;
+            transition: 0.15s;
+        }
+        .map-district.active {
+            border-color: #5fcf5f;
+            background: #1f3a1f;
+        }
+        .map-district:hover {
+            border-color: #5faf5f;
+        }
+        .map-district .control {
+            font-size: 9px;
+            color: #ff7a7a;
+        }
+        .map-district .income {
+            color: #ffd966;
+        }
+        .map-district .influence {
+            color: #66b3ff;
+        }
+
+        /* Шестёрки */
+        .henchman-item {
+            padding: 4px 6px;
+            border-left: 3px solid #5f9f5f;
+            margin: 3px 0;
+            background: #0e140e;
+            border-radius: 4px;
+            font-size: 11px;
+        }
+        .henchman-item .hname {
+            color: #c084fc;
+            font-weight: bold;
+        }
+        .henchman-item .hstatus {
+            font-size: 9px;
+            color: #7fa07f;
+        }
+        .henchman-item .hdistrict {
+            color: #ffd966;
+        }
+
+        .footer {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 10px;
+            font-size: 9px;
+            color: #3f6f3f;
+            border-top: 1px solid #1f3f1f;
+            padding-top: 8px;
+        }
+
+        /* Прогресс варки */
+        #cookProgress {
+            display: none;
+            margin: 6px 0;
+            background: #1a241a;
+            border-radius: 12px;
+            padding: 8px;
+            text-align: center;
+        }
+        #cookProgress .pbar {
+            background: #0e140e;
+            border-radius: 10px;
+            height: 18px;
+            overflow: hidden;
+            margin: 4px 0;
+        }
+        #cookProgress .pbar .fill {
+            width: 0%;
+            height: 100%;
+            background: linear-gradient(90deg, #3f7f3f, #8bc34a);
+            border-radius: 10px;
+            transition: width 0.2s;
+        }
+        #cookProgress .ptext {
+            font-size: 10px;
+            color: #5f7f5f;
+        }
+
+        /* Слайдер */
+        .slider-block {
+            margin: 4px 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .slider-block input {
+            width: 95%;
+            accent-color: #5f9f5f;
+            height: 4px;
+            border-radius: 10px;
+        }
+        .slider-block label {
+            font-size: 10px;
+            color: #7fa07f;
+        }
+
+        /* Скролл */
+        ::-webkit-scrollbar {
+            width: 4px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0e140e;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #3f7f3f;
+            border-radius: 10px;
+        }
+
+        /* Достижения */
+        .ach-badge {
+            background: #1f3f1f;
+            border: 1px solid #5f9f5f;
+            border-radius: 4px;
+            padding: 1px 6px;
+            font-size: 9px;
+            color: #b7f0b7;
+            display: inline-block;
+            margin: 1px;
+        }
+        .ach-badge.locked {
+            opacity: 0.25;
+            border-color: #2f4f2f;
+        }
+
+        .quest-item {
+            padding: 3px 6px;
+            border-left: 3px solid #5f9f5f;
+            margin: 3px 0;
+            background: #0e140e;
+            border-radius: 4px;
+            font-size: 11px;
+        }
+        .quest-item.done {
+            opacity: 0.5;
+            border-left-color: #5f5f5f;
+        }
+        .quest-item .reward {
+            color: #ffd966;
+        }
+        .skill-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 2px 0;
+            border-bottom: 1px solid #1a2a1a;
+            font-size: 11px;
+        }
+        .skill-row .level {
+            color: #66b3ff;
+        }
+    </style>
+</head>
+<body>
+    <div class="game">
+        <h1>🧪 EMPIRE ⚗️ OF CHEM</h1>
+        <div class="subtitle">— МЕГА-СТРАТЕГИЯ v4.0 —</div>
+
+        <!-- Верхняя статистика -->
+        <div class="header-grid" id="headerStats">
+            <div><span class="label">⏳ Ход</span><span class="value" id="turnDisplay">1</span></div>
+            <div><span class="label">📆 День</span><span class="value" id="dayDisplay">1</span></div>
+            <div><span class="label">🚔 Полиция</span><span class="value danger" id="marketDisplay">0</span></div>
+            <div><span class="label">⭐ Репутация</span><span class="value gold" id="reputationDisplay">50</span></div>
+            <div><span class="label">🏙️ Район</span><span class="value" id="districtDisplay" style="font-size:13px;">Бедный</span></div>
+            <div><span class="label">🌓 Время</span><span class="value blue" id="timeDisplay">День</span></div>
+            <div><span class="label">🧠 Эго</span><span class="value purple" id="egoDisplay">30</span></div>
+            <div><span class="label">🏆 Империя</span><span class="value gold" id="empireDisplay">0%</span></div>
+            <div><span class="label">❤️ Здоровье</span><span class="value danger" id="healthDisplay">100</span></div>
+            <div><span class="label">👑 Влияние</span><span class="value purple" id="influenceDisplay">0</span></div>
+        </div>
+
+        <!-- Основная сетка -->
+        <div class="main-grid">
+            <!-- ЛЕВАЯ ПАНЕЛЬ -->
+            <div class="left-panel">
+                <div class="res-panel">
+                    <div class="res-item"><span class="res-label">💰 Деньги</span><span class="res-value gold" id="money">200</span></div>
+                    <div class="res-item"><span class="res-label">🧪 Реагенты</span><span class="res-value" id="reagents">6</span></div>
+                    <div class="res-item"><span class="res-label">🔥 Нагрев</span><span class="res-value danger" id="heat">0</span></div>
+                    <div class="res-item"><span class="res-label">📦 Склад</span><span class="res-value purple" id="storage">0/20</span></div>
+                    <div class="res-item"><span class="res-label">🤖 Авто-варка</span><span class="res-value blue" id="autoCookDisplay">Нет</span></div>
+                    <div class="res-item"><span class="res-label">📜 Рецепт</span><span class="res-value" id="recipeDisplay">Метамфетамин</span></div>
+                    <div class="res-item"><span class="res-label">👥 Шестёрок</span><span class="res-value green" id="henchCount">0</span></div>
+                    <div class="res-item"><span class="res-label">🛡️ Советников</span><span class="res-value blue" id="advisorCount">0</span></div>
+                </div>
+
+                <!-- Мини-игра -->
+                <div class="mini-game-area">
+                    <div style="font-size:10px;color:#5f7f5f;">🎯 Мини-игра: попади в цель!</div>
+                    <div class="target" id="targetHit">🎯 ████████</div>
+                    <div class="timer" id="timerDisplay">⏱️ 0</div>
+                </div>
+
+                <!-- Прогресс варки -->
+                <div id="cookProgress">
+                    <div style="font-size:10px;color:#7fa07f;">⏳ Варка...</div>
+                    <div class="pbar"><div class="fill" id="cookProgressFill"></div></div>
+                    <div class="ptext" id="cookProgressText">0%</div>
+                </div>
+
+                <!-- Слайдер -->
+                <div class="slider-block">
+                    <input type="range" id="puritySlider" min="20" max="99" value="50" step="1">
+                    <label>Чистота: <span id="sliderVal">50</span>% (расход: <span id="reagentCost">2</span> | доход: $<span id="incomePreview">75</span>)</label>
+                </div>
+
+                <!-- Кнопки -->
+                <div class="btn-grid">
+                    <button class="btn" id="cookBtn">🔥 ВАРИТЬ</button>
+                    <button class="btn" id="buyBtn">📦 КУПИТЬ ($<span id="reagentPrice">10</span>)</button>
+                    <button class="btn" id="cleanBtn">🧹 ЗАМЕСТИ ($25)</button>
+                    <button class="btn purple" id="bribeBtn">💵 ВЗЯТКА ($40)</button>
+                </div>
+                <div class="btn-row">
+                    <button class="btn gold" id="motivateBtn">💬 МОТИВИРОВАТЬ ($20)</button>
+                    <button class="btn blue" id="autoCookBtn">🤖 АВТО-ВАРКА ($500)</button>
+                    <button class="btn orange" id="healBtn">💉 ПОЛЕЧИТЬСЯ ($50)</button>
+                    <button class="btn danger" id="resetBtn">⟳</button>
+                </div>
+
+                <!-- Лог -->
+                <div class="log" id="log">
+                    <span>🧪 Добро пожаловать в лабораторию!</span>
+                </div>
+            </div>
+
+            <!-- ПРАВАЯ ПАНЕЛЬ -->
+            <div class="right-panel">
+                <!-- Джейси -->
+                <div class="jesse-panel">
+                    <div class="name">🧑‍🔬 Джейси Пинкман</div>
+                    <div style="font-size:10px;color:#5f7f5f;">Мораль</div>
+                    <div class="jesse-bar"><div class="fill morale" id="jesseMoraleFill" style="width:80%"></div></div>
+                    <div style="font-size:10px;color:#5f7f5f;">Лояльность</div>
+                    <div class="jesse-bar"><div class="fill loyalty" id="jesseLoyaltyFill" style="width:70%"></div></div>
+                    <div class="jesse-status" id="jesseStatus">😊 Спокоен</div>
+                    <div class="jesse-stats">
+                        <span id="jesseSkill">Навык: 60%</span> |
+                        <span id="jesseLoyaltyText">Лояльность: 70%</span>
+                    </div>
+                </div>
+
+                <!-- Вкладки -->
+                <div class="tabs">
+                    <button class="tab-btn active" data-tab="tabMap">🗺️ КАРТА</button>
+                    <button class="tab-btn" data-tab="tabHench">👥 ШЕСТЁРКИ</button>
+                    <button class="tab-btn" data-tab="tabShop">🏪 МАГАЗИН</button>
+                    <button class="tab-btn" data-tab="tabSkills">📚 СКИЛЛЫ</button>
+                    <button class="tab-btn" data-tab="tabQuests">📜 КВЕСТЫ</button>
+                    <button class="tab-btn" data-tab="tabAchieve">🏆 ДОСТИЖ.</button>
+                </div>
+
+                <!-- Карта -->
+                <div id="tabMap" class="tab-content active">
+                    <div class="map-container">
+                        <div class="map-district active" data-dist="poor" id="mapPoor">
+                            🏚️ БЕДНЫЙ<br>
+                            <span class="income">💰 x0.7</span><br>
+                            <span class="control">🚔 +2</span><br>
+                            <span class="influence">👥 <span id="poorHenchCount">0</span></span>
+                        </div>
+                        <div class="map-district" data-dist="middle" id="mapMiddle">
+                            🏘️ СРЕДНИЙ<br>
+                            <span class="income">💰 x1.0</span><br>
+                            <span class="control">🚔 +4</span><br>
+                            <span class="influence">👥 <span id="middleHenchCount">0</span></span>
+                        </div>
+                        <div class="map-district" data-dist="rich" id="mapRich">
+                            🏛️ БОГАТЫЙ<br>
+                            <span class="income">💰 x1.5</span><br>
+                            <span class="control">🚔 +8</span><br>
+                            <span class="influence">👥 <span id="richHenchCount">0</span></span>
+                        </div>
+                    </div>
+                    <div style="font-size:9px;color:#5f7f5f;text-align:center;margin-top:4px;">
+                        👑 Твоё влияние в городе: <span id="cityInfluenceDisplay">0</span>
+                    </div>
+                    <div style="font-size:9px;color:#5f7f5f;text-align:center;">
+                        🏆 Конкуренты: <span id="competitorsDisplay">3</span>
+                    </div>
+                </div>
+
+                <!-- Шестёрки -->
+                <div id="tabHench" class="tab-content">
+                    <div style="display:flex;gap:4px;margin-bottom:4px;flex-wrap:wrap;">
+                        <button class="btn" style="flex:1;font-size:9px;padding:4px;" id="hireHenchBtn">➕ НАНЯТЬ ШЕСТЁРКУ ($100)</button>
+                        <button class="btn purple" style="flex:1;font-size:9px;padding:4px;" id="hireAdvisorBtn">🧠 НАНЯТЬ СОВЕТНИКА ($200)</button>
+                    </div>
+                    <div id="henchList">
+                        <div style="color:#5f7f5f;text-align:center;font-size:10px;">Нет шестёрок. Найми!</div>
+                    </div>
+                </div>
+
+                <!-- Магазин -->
+                <div id="tabShop" class="tab-content">
+                    <div id="shopItems"></div>
+                </div>
+
+                <!-- Скиллы -->
+                <div id="tabSkills" class="tab-content">
+                    <div id="skillsList"></div>
+                </div>
+
+                <!-- Квесты -->
+                <div id="tabQuests" class="tab-content">
+                    <div id="questsList"></div>
+                </div>
+
+                <!-- Достижения -->
+                <div id="tabAchieve" class="tab-content">
+                    <div id="achievementsList"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <span id="gameStatus">⚪ ИГРА ИДЁТ</span>
+            <span>💾 АВТОСОХРАНЕНИЕ | МЕГА v4.0</span>
+        </div>
+    </div>
+
+    <script>
+        // ============================================================
+        //  СОСТОЯНИЕ ИГРЫ (36 механик)
+        // ============================================================
+        const state = {
+            // Базовое
+            money: 200,
+            reagents: 6,
+            heat: 0,
+            market: 0,
+            turn: 1,
+            day: 1,
+            purity: 50,
+            reputation: 50,
+            district: 'poor',
+            storage: 0,
+            storageMax: 20,
+            ego: 30,
+            time: 'day',
+            recipe: 'meth',
+            empire: 0,
+            health: 100,
+            influence: 0,
+
+            // Джейси
+            jesseMorale: 80,
+            jesseSkill: 60,
+            jesseLoyalty: 70,
+
+            // Статистика
+            totalCooked: 0,
+            totalEarned: 0,
+            totalSpent: 0,
+
+            // Авто-варка
+            autoCook: false,
+            autoCookTimer: 0,
+
+            // Лаборатория
+            labLevel: 0,
+            upgradeCosts: [150, 300, 600, 1200, 2500],
+
+            // Рынок
+            reagentPrice: 10,
+
+            // Взятка
+            bribeLevel: 0,
+
+            // Варка
+            cooking: false,
+            cookTimer: 0,
+            cookMaxTime: 5,
+            cookInterval: null,
+
+            // Шестёрки (до 10)
+            henchmen: [],
+            maxHenchmen: 10,
+
+            // Советники (до 3)
+            advisors: [],
+            maxAdvisors: 3,
+
+            // Конкуренты
+            competitors: [
+                { name: 'Гус', money: 300, reagents: 8, district: 'middle', heat: 20, alive: true, strength: 3 },
+                { name: 'Туко', money: 200, reagents: 5, district: 'poor', heat: 30, alive: true, strength: 2 },
+                { name: 'Лос Полос', money: 400, reagents: 10, district: 'rich', heat: 15, alive: true, strength: 4 },
+            ],
+
+            // Магазин
+            shopItems: [{
+                id: 'upgradeLab',
+                name: '⬆️ Апгрейд лабы',
+                cost: 150,
+                owned: 0,
+                max: 5,
+                desc: '+8 места на складе'
+            }, {
+                id: 'bribe',
+                name: '💵 Взятка полиции',
+                cost: 40,
+                owned: 0,
+                max: 10,
+                desc: '-5% к полиции за ход'
+            }, {
+                id: 'autoCook',
+                name: '🤖 Авто-варка',
+                cost: 500,
+                owned: 0,
+                max: 1,
+                desc: 'Варит 1 раз в 3 хода'
+            }, {
+                id: 'recipeCoke',
+                name: '❄️ Рецепт Кокаина',
+                cost: 200,
+                owned: 0,
+                max: 1,
+                desc: 'Доход +30%'
+            }, {
+                id: 'recipeEcstasy',
+                name: '💊 Рецепт Экстази',
+                cost: 350,
+                owned: 0,
+                max: 1,
+                desc: 'Доход +50%'
+            }, {
+                id: 'secureLab',
+                name: '🔒 Защита лабы',
+                cost: 100,
+                owned: 0,
+                max: 3,
+                desc: '-10% шанс кражи'
+            }, {
+                id: 'distributor',
+                name: '🚚 Дилерская сеть',
+                cost: 150,
+                owned: 0,
+                max: 3,
+                desc: '+5% к доходу'
+            }, {
+                id: 'francis',
+                name: '🏢 АВТОМОЙКА (ПОБЕДА)',
+                cost: 5000,
+                owned: 0,
+                max: 1,
+                desc: '🏆 ВЫИГРЫШ!'
+            }, {
+                id: 'weapon',
+                name: '🔫 Оружие (пистолет)',
+                cost: 120,
+                owned: 0,
+                max: 5,
+                desc: 'Защита +10%'
+            }, {
+                id: 'fakeMoney',
+                name: '💵 Фальшивые деньги',
+                cost: 80,
+                owned: 0,
+                max: 5,
+                desc: 'Доход +5%, риск +10%'
+            }, {
+                id: 'info',
+                name: '🕵️ Информатор',
+                cost: 60,
+                owned: 0,
+                max: 5,
+                desc: 'Предупреждает о рейдах -5% полиции'
+            }, ],
+            // Квесты
+            quests: [
+                { id: 'q1', name: 'Первая варка', desc: 'Свари 1 партию', done: false, reward: 50 },
+                { id: 'q2', name: 'Начинающий химик', desc: 'Свари 10 партий', done: false, reward: 100 },
+                { id: 'q3', name: '100 баксов', desc: 'Накопи 100$', done: false, reward: 50 },
+                { id: 'q4', name: 'Тысячник', desc: 'Накопи 1000$', done: false, reward: 200 },
+                { id: 'q5', name: 'Миллионер', desc: 'Накопи 5000$', done: false, reward: 500 },
+                { id: 'q6', name: 'Синий кристалл', desc: 'Достигни 99% чистоты', done: false, reward: 300 },
+                { id: 'q7', name: 'Империя 50%', desc: 'Достигни 50% империи', done: false, reward: 400 },
+                { id: 'q8', name: 'Империя 100%', desc: 'Купи автомойку!', done: false, reward: 1000 },
+                { id: 'q9', name: 'Новый рецепт', desc: 'Открой Кокаин', done: false, reward: 150 },
+                { id: 'q10', name: 'Экстази', desc: 'Открой Экстази', done: false, reward: 200 },
+                { id: 'q11', name: 'Лояльность', desc: 'Лояльность Джейси 100%', done: false, reward: 300 },
+                { id: 'q12', name: 'Авто-варка', desc: 'Купи авто-варку', done: false, reward: 200 },
+                { id: 'q13', name: 'Мастер химии', desc: 'Навык Джейси 100%', done: false, reward: 250 },
+                { id: 'q14', name: 'Чистота', desc: 'Сбрось полицию до 0', done: false, reward: 150 },
+                { id: 'q15', name: 'Эгоист', desc: 'Эго 100%', done: false, reward: 200 },
+                { id: 'q16', name: 'Здоровье', desc: 'Восстанови 100% здоровья', done: false, reward: 100 },
+                { id: 'q17', name: 'Армия', desc: 'Найми 5 шестёрок', done: false, reward: 300 },
+                { id: 'q18', name: 'Влияние', desc: 'Достигни влияния 20', done: false, reward: 250 },
+            ],
+
+            // Скиллы
+            skills: {
+                chemistry: { level: 0, max: 5, name: 'Химия', desc: '➕ 5% к доходу' },
+                business: { level: 0, max: 5, name: 'Бизнес', desc: '➕ 5% к цене продажи' },
+                survival: { level: 0, max: 5, name: 'Выживание', desc: '➖ 2 к полиции' },
+                leadership: { level: 0, max: 5, name: 'Лидерство', desc: '➕ 1 к влиянию' },
+            },
+            skillPoints: 0,
+
+            // Достижения (20)
+            achievements: {
+                money100: false,
+                money1000: false,
+                money5000: false,
+                cook10: false,
+                cook100: false,
+                purity99: false,
+                recipeMeth: false,
+                recipeCoke: false,
+                recipeEcstasy: false,
+                autoCook: false,
+                lab5: false,
+                empire50: false,
+                empire100: false,
+                ego100: false,
+                health100: false,
+                hench5: false,
+                influence20: false,
+                advisor1: false,
+                bribe10: false,
+                weapon5: false,
+            },
+
+            gameOver: false,
+            eventsSinceLast: 0,
+
+            // Мини-игра
+            miniGameActive: false,
+            miniGameTarget: 0,
+            miniGameScore: 0,
+            miniGameInterval: null,
+        };
+
+        // ============================================================
+        //  DOM
+        // ============================================================
+        const $ = id => document.getElementById(id);
+        const logEl = $('log');
+
+        function addLog(msg, type = '') {
+            const span = document.createElement('span');
+            span.textContent = msg;
+            if (type) span.className = type;
+            logEl.prepend(span);
+            if (logEl.children.length > 60) logEl.lastChild.remove();
+        }
+
+        // ============================================================
+        //  РАСЧЁТЫ
+        // ============================================================
+        function getCost(purity) {
+            const base = Math.max(1, Math.floor(purity / 25));
+            const bonus = { meth: 0, coke: 1, ecstasy: 2 } [state.recipe] || 0;
+            return base + bonus;
+        }
+
+        function getIncome(purity) {
+            const base = Math.floor(purity * 1.2);
+            const repBonus = Math.floor(state.reputation / 20);
+            const distMult = { poor: 0.7, middle: 1.0, rich: 1.5 };
+            const mult = distMult[state.district] || 1.0;
+            const recipeMult = { meth: 1.0, coke: 1.3, ecstasy: 1.5 };
+            const recipe = recipeMult[state.recipe] || 1.0;
+            const chemBonus = state.skills.chemistry.level * 5;
+            const bizBonus = state.skills.business.level * 5;
+            const distrBonus = (state.shopItems.find(i => i.id === 'distributor')?.owned || 0) * 5;
+            const fakeBonus = (state.shopItems.find(i => i.id === 'fakeMoney')?.owned || 0) * 5;
+            const total = Math.floor((base + repBonus + chemBonus + distrBonus + fakeBonus) * mult * recipe + bizBonus);
+            return Math.max(1, total);
+        }
+
+        function getDistrictHeat() {
+            const base = { poor: 2, middle: 4, rich: 8 } [state.district] || 4;
+            const surv = state.skills.survival.level * 2;
+            return Math.max(1, base - surv);
+        }
+
+        function getStorageMax() {
+            return 20 + state.labLevel * 8;
+        }
+
+        function getEmpirePercent() {
+            return Math.min(100, Math.floor((state.money / 5000) * 100));
+        }
+
+        function getInfluence() {
+            let inf = 0;
+            state.henchmen.forEach(h => {
+                if (h.alive) inf += h.level + 1;
+            });
+            state.advisors.forEach(a => { if (a.alive) inf += 2; });
+            inf += state.skills.leadership.level * 2;
+            return inf;
+        }
+
+        // ============================================================
+        //  UI ОБНОВЛЕНИЕ
+        // ============================================================
+        function renderUI() {
+            // Ресурсы
+            $('money').textContent = state.money;
+            $('reagents').textContent = state.reagents;
+            $('heat').textContent = state.heat;
+            $('storage').textContent = `${state.storage}/${getStorageMax()}`;
+            $('turnDisplay').textContent = state.turn;
+            $('dayDisplay').textContent = state.day;
+            $('marketDisplay').textContent = state.market;
+            $('reputationDisplay').textContent = state.reputation;
+            $('egoDisplay').textContent = state.ego;
+            $('healthDisplay').textContent = state.health;
+
+            const distNames = { poor: '🏚️ Бедный', middle: '🏘️ Средний', rich: '🏛️ Богатый' };
+            $('districtDisplay').textContent = distNames[state.district] || 'Бедный';
+            $('timeDisplay').textContent = state.time === 'day' ? '☀️ День' : '🌙 Ночь';
+            $('empireDisplay').textContent = getEmpirePercent() + '%';
+            $('reagentPrice').textContent = state.reagentPrice;
+            $('recipeDisplay').textContent = { meth: 'Метамфетамин', coke: '❄️ Кокаин', ecstasy: '💊 Экстази' } [state
+            .recipe] || 'Метамфетамин';
+            $('autoCookDisplay').textContent = state.autoCook ? '✅ Работает' : '❌ Нет';
+            $('henchCount').textContent = state.henchmen.filter(h => h.alive).length;
+            $('advisorCount').textContent = state.advisors.filter(a => a.alive).length;
+            $('influenceDisplay').textContent = getInfluence();
+
+            // Джейси
+            $('jesseMoraleFill').style.width = state.jesseMorale + '%';
+            $('jesseLoyaltyFill').style.width = state.jesseLoyalty + '%';
+            if (state.jesseMorale > 70) $('jesseStatus').textContent = '😊 Спокоен';
+            else if (state.jesseMorale > 40) $('jesseStatus').textContent = '😰 Нервничает';
+            else $('jesseStatus').textContent = '😱 ПАНИКУЕТ!';
+            $('jesseSkill').textContent = `Навык: ${Math.floor(state.jesseSkill)}%`;
+            $('jesseLoyaltyText').textContent = `Лояльность: ${Math.floor(state.jesseLoyalty)}%`;
+
+            // Карта
+            document.querySelectorAll('.map-district').forEach(el => {
+                el.classList.toggle('active', el.dataset.dist === state.district);
+            });
+            $('poorHenchCount').textContent = state.henchmen.filter(h => h.alive && h.district === 'poor').length;
+            $('middleHenchCount').textContent = state.henchmen.filter(h => h.alive && h.district === 'middle').length;
+            $('richHenchCount').textContent = state.henchmen.filter(h => h.alive && h.district === 'rich').length;
+            $('cityInfluenceDisplay').textContent = getInfluence();
+            $('competitorsDisplay').textContent = state.competitors.filter(c => c.alive).length;
+
+            // Шестёрки
+            renderHenchmen();
+
+            // Магазин
+            renderShop();
+
+            // Скиллы
+            renderSkills();
+
+            // Квесты
+            renderQuests();
+
+            // Достижения
+            renderAchievements();
+
+            // Кнопки
+            const gameOver = state.gameOver || state.empire >= 100;
+            document.querySelectorAll('.btn:not(#resetBtn)').forEach(b => {
+                b.disabled = gameOver || state.cooking;
+            });
+
+            if (state.empire >= 100) {
+                $('gameStatus').textContent = '🏆 ПОБЕДА! ИМПЕРИЯ ПОСТРОЕНА!';
+                $('gameStatus').style.color = '#ffd966';
+            } else if (state.gameOver) {
+                $('gameStatus').textContent = '💀 GAME OVER';
+                $('gameStatus').style.color = '#ff7a7a';
+            } else if (state.cooking) {
+                $('gameStatus').textContent = `⏳ ВАРКА... ${Math.floor(state.cookTimer)}/${Math.floor(state.cookMaxTime)}с`;
+                $('gameStatus').style.color = '#66b3ff';
+            } else {
+                $('gameStatus').textContent = '⚪ ИГРА ИДЁТ';
+                $('gameStatus').style.color = '#b7f0b7';
+            }
+
+            // Кнопка варки
+            const cookBtn = $('cookBtn');
+            if (state.cooking) {
+                cookBtn.textContent = `⏳ ${Math.floor(state.cookTimer)}/${Math.floor(state.cookMaxTime)}с`;
+                cookBtn.disabled = true;
+            } else {
+                cookBtn.textContent = '🔥 ВАРИТЬ';
+                cookBtn.disabled = gameOver || state.empire >= 100;
+            }
+
+            // Мини-игра
+            updateMiniGame();
+
+            // Слайдер
+            updatePreview();
+
+            // Сохранение
+            saveGame();
+        }
+
+        function updatePreview() {
+            const p = parseInt($('puritySlider')?.value || 50);
+            $('sliderVal').textContent = p;
+            $('reagentCost').textContent = getCost(p);
+            $('incomePreview').textContent = getIncome(p);
+            state.purity = p;
+        }
+
+        // ============================================================
+        //  ШЕСТЁРКИ
+        // ============================================================
+        function renderHenchmen() {
+            const container = $('henchList');
+            const alive = state.henchmen.filter(h => h.alive);
+            if (alive.length === 0) {
+                container.innerHTML =
+                '<div style="color:#5f7f5f;text-align:center;font-size:10px;">Нет шестёрок. Найми!</div>';
+                return;
+            }
+            let html = '';
+            alive.forEach((h, idx) => {
+                const realIdx = state.henchmen.indexOf(h);
+                const trustEmoji = h.trust > 70 ? '❤️' : h.trust > 40 ? '🤝' : '⚠️';
+                html += `
+                    <div class="henchman-item">
+                        <div>
+                            <span class="hname">${h.name}</span>
+                            <span class="hstatus">Ур.${h.level} ${trustEmoji}</span>
+                            <span class="hdistrict">📍 ${h.district}</span>
+                        </div>
+                        <div style="font-size:9px;color:#7fa07f;display:flex;gap:4px;flex-wrap:wrap;">
+                            <span>💰 комиссия: ${h.commission}%</span>
+                            <span>📦 товар: ${h.stock}</span>
+                            <span>💵 доход: $${h.income}/ход</span>
+                            <span>🚔 риск: ${h.risk}%</span>
+                            <span>❤️ доверие: ${h.trust}%</span>
+                        </div>
+                        <div style="display:flex;gap:3px;flex-wrap:wrap;margin-top:3px;">
+                            <button class="btn-buy" onclick="giveStock(${realIdx})">📦 Дать товар</button>
+                            <button class="btn-buy" onclick="moveHench(${realIdx})">📍 Сменить район</button>
+                            <button class="btn-buy" onclick="upgradeHench(${realIdx})">⬆️ Повысить ($${h.upgradeCost})</button>
+                            <button class="btn-buy" style="border-color:#8f3f3f;color:#f0b0b0;" onclick="fireHench(${realIdx})">🔥 Уволить</button>
+                        </div>
+                    </div>
+                `;
+            });
+            container.innerHTML = html;
+        }
+
+        function hireHenchman() {
+            if (state.gameOver || state.empire >= 100) return;
+            const alive = state.henchmen.filter(h => h.alive).length;
+            if (alive >= state.maxHenchmen) {
+                addLog('❌ Максимум 10 шестёрок!', 'bad');
+                return;
+            }
+            if (state.money < 100) {
+                addLog('❌ Нужно $100 на найм', 'bad');
+                return;
+            }
+            state.money -= 100;
+            const names = ['Хуан', 'Мигель', 'Анна', 'Дмитрий', 'Сэм', 'Карлос', 'Луис', 'Мария', 'Хосе', 'Елена'];
+            const used = state.henchmen.map(h => h.name);
+            const avail = names.filter(n => !used.includes(n));
+            const name = avail.length > 0 ? avail[0] : 'Шестёрка ' + (state.henchmen.length + 1);
+            state.henchmen.push({
+                name: name,
+                level: 1,
+                district: state.district,
+                stock: 0,
+                income: 5,
+                commission: 30,
+                risk: 10,
+                trust: 60,
+                upgradeCost: 80,
+                alive: true,
+                timer: 0,
+            });
+            addLog(`👤 Нанят ${name}!`, 'good');
+            renderUI();
+        }
+
+        function giveStock(idx) {
+            const h = state.henchmen[idx];
+            if (!h || !h.alive) return;
+            if (state.storage < 1) {
+                addLog('❌ Нет товара на складе!', 'bad');
+                return;
+            }
+            const amount = Math.min(5, state.storage);
+            state.storage -= amount;
+            h.stock += amount;
+            addLog(`📦 ${h.name} получил ${amount} ед. товара`, 'good');
+            renderUI();
+        }
+
+        function moveHench(idx) {
+            const h = state.henchmen[idx];
+            if (!h || !h.alive) return;
+            const dists = ['poor', 'middle', 'rich'];
+            const current = dists.indexOf(h.district);
+            const next = (current + 1) % dists.length;
+            h.district = dists[next];
+            addLog(`📍 ${h.name} переехал в ${dists[next]} район`, 'important');
+            renderUI();
+        }
+
+        function upgradeHench(idx) {
+            const h = state.henchmen[idx];
+            if (!h || !h.alive) return;
+            if (h.level >= 5) {
+                addLog('❌ Максимальный уровень!', 'bad');
+                return;
+            }
+            if (state.money < h.upgradeCost) {
+                addLog(`❌ Нужно $${h.upgradeCost} на повышение`, 'bad');
+                return;
+            }
+            state.money -= h.upgradeCost;
+            h.level += 1;
+            h.commission = Math.max(5, h.commission - 5);
+            h.income = Math.floor(h.income * 1.3);
+            h.upgradeCost = Math.floor(h.upgradeCost * 1.5);
+            h.trust = Math.min(100, h.trust + 5);
+            addLog(`⬆️ ${h.name} повышен до ${h.level} уровня!`, 'good');
+            renderUI();
+        }
+
+        function fireHench(idx) {
+            const h = state.henchmen[idx];
+            if (!h || !h.alive) return;
+            if (h.trust < 30 && Math.random() < 0.4) {
+                state.market += 20;
+                addLog(`💀 ${h.name} сдал тебя полиции! +20 полиции!`, 'bad');
+            } else {
+                addLog(`🔥 ${h.name} уволен`, 'important');
+            }
+            h.alive = false;
+            renderUI();
+        }
+
+        function hireAdvisor() {
+            if (state.gameOver || state.empire >= 100) return;
+            const alive = state.advisors.filter(a => a.alive).length;
+            if (alive >= state.maxAdvisors) {
+                addLog('❌ Максимум 3 советника!', 'bad');
+                return;
+            }
+            if (state.money < 200) {
+                addLog('❌ Нужно $200 на советника', 'bad');
+                return;
+            }
+            state.money -= 200;
+            const names = ['Сол Гудман', 'Майк', 'Гас', 'Лидия', 'Хэнк (крот)'];
+            const used = state.advisors.map(a => a.name);
+            const avail = names.filter(n => !used.includes(n));
+            const name = avail.length > 0 ? avail[0] : 'Советник ' + (state.advisors.length + 1);
+            state.advisors.push({
+                name: name,
+                alive: true,
+                bonus: '🚔 -5% полиции',
+                cost: 50,
+            });
+            addLog(`🧠 Нанят советник: ${name}!`, 'good');
+            renderUI();
+        }
+
+        // ============================================================
+        //  МАГАЗИН
+        // ============================================================
+        function renderShop() {
+            const container = $('shopItems');
+            let html = '';
+            state.shopItems.forEach((item, idx) => {
+                const owned = item.owned || 0;
+                const maxed = owned >= item.max;
+                const canBuy = state.money >= item.cost && !maxed && !state.gameOver && state.empire < 100;
+                const label = maxed ? '✅ MAX' : `$${item.cost}`;
+                html += `
+                    <div class="item">
+                        <span class="name">${item.name}</span>
+                        <span>
+                            <span class="price">${label}</span>
+                            <button class="btn-buy" ${canBuy ? '' : 'disabled'} onclick="buyShopItem(${idx})">Купить</button>
+                        </span>
+                    </div>
+                `;
+            });
+            container.innerHTML = html;
+        }
+
+        function buyShopItem(idx) {
+            const item = state.shopItems[idx];
+            if (state.money < item.cost) { addLog('❌ Не хватает денег!', 'bad'); return; }
+            if (item.owned >= item.max) { addLog('❌ Уже максимум!', 'bad'); return; }
+
+            state.money -= item.cost;
+            item.owned = (item.owned || 0) + 1;
+
+            switch (item.id) {
+                case 'upgradeLab':
+                    state.labLevel += 1;
+                    state.storageMax = getStorageMax();
+                    addLog(`⬆️ Лаба улучшена до ${state.labLevel} уровня!`, 'good');
+                    break;
+                case 'bribe':
+                    state.bribeLevel += 1;
+                    addLog(`💵 Уровень взятки ${state.bribeLevel}`, 'good');
+                    break;
+                case 'autoCook':
+                    state.autoCook = true;
+                    addLog('🤖 Авто-варка куплена!', 'good');
+                    break;
+                case 'recipeCoke':
+                    state.recipe = 'coke';
+                    addLog('❄️ Рецепт Кокаина открыт!', 'good');
+                    break;
+                case 'recipeEcstasy':
+                    state.recipe = 'ecstasy';
+                    addLog('💊 Рецепт Экстази открыт!', 'good');
+                    break;
+                case 'francis':
+                    if (state.money >= 5000) {
+                        state.empire = 100;
+                        addLog('🏆 ВЫ КУПИЛИ АВТОМОЙКУ! ИМПЕРИЯ ПОСТРОЕНА!', 'good');
+                        renderUI();
+                        return;
+                    }
+                    break;
+                case 'weapon':
+                    addLog(`🔫 Куплено оружие (уровень ${item.owned})`, 'good');
+                    break;
+                case 'fakeMoney':
+                    addLog(`💵 Фальшивые деньги (уровень ${item.owned})`, 'good');
+                    break;
+                case 'info':
+                    addLog(`🕵️ Информатор нанят (уровень ${item.owned})`, 'good');
+                    break;
+                default:
+                    addLog(`🛒 Куплено: ${item.name}`, 'good');
+            }
+
+            checkQuests();
+            checkAchievements();
+            renderUI();
+        }
+
+        // ============================================================
+        //  СКИЛЛЫ
+        // ============================================================
+        function renderSkills() {
+            const container = $('skillsList');
+            let html = `<div class="skill-row"><span>📊 Очки навыков: <span class="level">${state.skillPoints}</span></span></div>`;
+            for (const [key, skill] of Object.entries(state.skills)) {
+                const canUp = state.skillPoints > 0 && skill.level < skill.max && !state.gameOver && state.empire < 100;
+                html += `
+                    <div class="skill-row">
+                        <span>${skill.name} (${skill.level}/${skill.max}) - ${skill.desc}</span>
+                        <button class="btn-buy" ${canUp ? '' : 'disabled'} onclick="upgradeSkill('${key}')">⬆️</button>
+                    </div>
+                `;
+            }
+            container.innerHTML = html;
+        }
+
+        function upgradeSkill(key) {
+            const skill = state.skills[key];
+            if (state.skillPoints <= 0) { addLog('❌ Нет очков навыков!', 'bad'); return; }
+            if (skill.level >= skill.max) { addLog('❌ Максимальный уровень!', 'bad'); return; }
+            skill.level += 1;
+            state.skillPoints -= 1;
+            addLog(`📚 ${skill.name} улучшен до ${skill.level} уровня!`, 'good');
+            renderUI();
+        }
+
+        // ============================================================
+        //  КВЕСТЫ
+        // ============================================================
+        function renderQuests() {
+            const container = $('questsList');
+            let html = '';
+            state.quests.forEach(q => {
+                const done = q.done ? '✅' : '⬜';
+                html += `
+                    <div class="quest-item ${q.done ? 'done' : ''}">
+                        ${done} ${q.name} — ${q.desc} <span class="reward">($${q.reward})</span>
+                    </div>
+                `;
+            });
+            container.innerHTML = html;
+        }
+
+        function checkQuests() {
+            state.quests.forEach(q => {
+                if (q.done) return;
+                let complete = false;
+                switch (q.id) {
+                    case 'q1':
+                        complete = state.totalCooked >= 1;
+                        break;
+                    case 'q2':
+                        complete = state.totalCooked >= 10;
+                        break;
+                    case 'q3':
+                        complete = state.money >= 100;
+                        break;
+                    case 'q4':
+                        complete = state.money >= 1000;
+                        break;
+                    case 'q5':
+                        complete = state.money >= 5000;
+                        break;
+                    case 'q6':
+                        complete = state.purity >= 99;
+                        break;
+                    case 'q7':
+                        complete = getEmpirePercent() >= 50;
+                        break;
+                    case 'q8':
+                        complete = getEmpirePercent() >= 100;
+                        break;
+                    case 'q9':
+                        complete = state.recipe === 'coke';
+                        break;
+                    case 'q10':
+                        complete = state.recipe === 'ecstasy';
+                        break;
+                    case 'q11':
+                        complete = state.jesseLoyalty >= 100;
+                        break;
+                    case 'q12':
+                        complete = state.autoCook;
+                        break;
+                    case 'q13':
+                        complete = state.jesseSkill >= 100;
+                        break;
+                    case 'q14':
+                        complete = state.market <= 0;
+                        break;
+                    case 'q15':
+                        complete = state.ego >= 100;
+                        break;
+                    case 'q16':
+                        complete = state.health >= 100;
+                        break;
+                    case 'q17':
+                        complete = state.henchmen.filter(h => h.alive).length >= 5;
+                        break;
+                    case 'q18':
+                        complete = getInfluence() >= 20;
+                        break;
+                }
+                if (complete) {
+                    q.done = true;
+                    state.money += q.reward;
+                    state.skillPoints += 1;
+                    addLog(`📜 Квест выполнен: ${q.name} +$${q.reward} +1 очко навыка!`, 'good');
+                    renderUI();
+                }
+            });
+        }
+
+        // ============================================================
+        //  ДОСТИЖЕНИЯ
+        // ============================================================
+        function renderAchievements() {
+            const container = $('achievementsList');
+            const a = state.achievements;
+            const list = [
+                { id: 'money100', label: '💰 100$' },
+                { id: 'money1000', label: '💰 1000$' },
+                { id: 'money5000', label: '💰 5000$' },
+                { id: 'cook10', label: '🔥 10 варок' },
+                { id: 'cook100', label: '🔥 100 варок' },
+                { id: 'purity99', label: '💎 99.1%' },
+                { id: 'recipeMeth', label: '🧪 Метамфетамин' },
+                { id: 'recipeCoke', label: '❄️ Кокаин' },
+                { id: 'recipeEcstasy', label: '💊 Экстази' },
+                { id: 'autoCook', label: '🤖 Авто-варка' },
+                { id: 'lab5', label: '⬆️ Лаба 5 ур.' },
+                { id: 'empire50', label: '🏆 50% империи' },
+                { id: 'empire100', label: '🏆 100% империи' },
+                { id: 'ego100', label: '🧠 Эго 100%' },
+                { id: 'health100', label: '❤️ Здоровье 100%' },
+                { id: 'hench5', label: '👥 5 шестёрок' },
+                { id: 'influence20', label: '👑 Влияние 20' },
+                { id: 'advisor1', label: '🧠 Советник' },
+                { id: 'bribe10', label: '💵 10 взяток' },
+                { id: 'weapon5', label: '🔫 5 оружия' },
+            ];
+            let html = '';
+            list.forEach(item => {
+                const unlocked = a[item.id];
+                html +=
+                    `<span class="ach-badge ${unlocked ? '' : 'locked'}">${unlocked ? '✅' : '🔒'} ${item.label}</span>`;
+            });
+            container.innerHTML = html;
+        }
+
+        function checkAchievements() {
+            const a = state.achievements;
+            const checks = [
+                { id: 'money100', cond: state.money >= 100 },
+                { id: 'money1000', cond: state.money >= 1000 },
+                { id: 'money5000', cond: state.money >= 5000 },
+                { id: 'cook10', cond: state.totalCooked >= 10 },
+                { id: 'cook100', cond: state.totalCooked >= 100 },
+                { id: 'purity99', cond: state.purity >= 99 },
+                { id: 'recipeMeth', cond: state.recipe === 'meth' },
+                { id: 'recipeCoke', cond: state.recipe === 'coke' },
+                { id: 'recipeEcstasy', cond: state.recipe === 'ecstasy' },
+                { id: 'autoCook', cond: state.autoCook },
+                { id: 'lab5', cond: state.labLevel >= 5 },
+                { id: 'empire50', cond: getEmpirePercent() >= 50 },
+                { id: 'empire100', cond: getEmpirePercent() >= 100 },
+                { id: 'ego100', cond: state.ego >= 100 },
+                { id: 'health100', cond: state.health >= 100 },
+                { id: 'hench5', cond: state.henchmen.filter(h => h.alive).length >= 5 },
+                { id: 'influence20', cond: getInfluence() >= 20 },
+                { id: 'advisor1', cond: state.advisors.filter(a => a.alive).length >= 1 },
+                { id: 'bribe10', cond: state.bribeLevel >= 10 },
+                { id: 'weapon5', cond: (state.shopItems.find(i => i.id === 'weapon')?.owned || 0) >= 5 },
+            ];
+            checks.forEach(c => {
+                if (!a[c.id] && c.cond) {
+                    a[c.id] = true;
+                    addLog(`🏆 Достижение: ${c.id}!`, 'good');
+                }
+            });
+            renderUI();
+        }
+
+        // ============================================================
+        //  МИНИ-ИГРА
+        // ============================================================
+        function updateMiniGame() {
+            const target = $('targetHit');
+            const timer = $('timerDisplay');
+            if (state.miniGameActive) {
+                target.textContent = '🎯 ████████ ' + state.miniGameScore;
+                timer.textContent = '⏱️ ' + state.miniGameTarget;
+            } else {
+                target.textContent = '🎯 Нажми на цель!';
+                timer.textContent = '⏱️ 0';
+            }
+        }
+
+        function startMiniGame() {
+            if (state.miniGameActive) return;
+            state.miniGameActive = true;
+            state.miniGameTarget = 30 + Math.floor(Math.random() * 20);
+            state.miniGameScore = 0;
+            updateMiniGame();
+
+            if (state.miniGameInterval) clearInterval(state.miniGameInterval);
+            state.miniGameInterval = setInterval(() => {
+                state.miniGameTarget -= 1;
+                updateMiniGame();
+                if (state.miniGameTarget <= 0) {
+                    clearInterval(state.miniGameInterval);
+                    state.miniGameActive = false;
+                    addLog('😞 Мини-игра провалена!', 'bad');
+                    updateMiniGame();
+                }
+            }, 1000);
+        }
+
+        function hitTarget() {
+            if (!state.miniGameActive) {
+                startMiniGame();
+                return;
+            }
+            state.miniGameScore += 1;
+            const bonus = 5 + Math.floor(Math.random() * 15);
+            state.money += bonus;
+            addLog(`🎯 Попадание! +$${bonus}`, 'good');
+            state.miniGameTarget = Math.min(state.miniGameTarget + 3, 40);
+            updateMiniGame();
+            renderUI();
+        }
+
+        $('targetHit').addEventListener('click', hitTarget);
+
+        // ============================================================
+        //  ВАРКА (с таймером)
+        // ============================================================
+        function startCooking() {
+            if (state.gameOver || state.empire >= 100) return;
+            if (state.cooking) {
+                addLog('⏳ Уже варится! Подожди...', 'important');
+                return;
+            }
+
+            const purity = parseInt($('puritySlider')?.value || 50);
+            const cost = getCost(purity);
+
+            if (state.reagents < cost) {
+                addLog('❌ Не хватает реагентов! Нужно ' + cost, 'bad');
+                return;
+            }
+
+            // Тратим реагенты
+            state.reagents -= cost;
+            state.storage += cost;
+            state.totalSpent += cost;
+
+            // Время варки
+            let cookTime = 5 + Math.floor(Math.random() * 5);
+            cookTime -= Math.floor(state.skills.chemistry.level * 0.5);
+            cookTime -= Math.floor(state.jesseSkill / 20);
+            cookTime = Math.max(2, cookTime);
+
+            state.cooking = true;
+            state.cookTimer = 0;
+            state.cookMaxTime = cookTime;
+
+            // Блокируем кнопки
+            document.querySelectorAll('.btn:not(#resetBtn)').forEach(b => b.disabled = true);
+
+            // Показываем прогресс
+            const progDiv = $('cookProgress');
+            progDiv.style.display = 'block';
+            $('cookProgressFill').style.width = '0%';
+            $('cookProgressText').textContent = '0%';
+
+            addLog(`⏳ Начинаем варку... (${cookTime} сек)`, 'important');
+
+            if (state.cookInterval) clearInterval(state.cookInterval);
+            state.cookInterval = setInterval(() => {
+                state.cookTimer += 0.1;
+                const percent = Math.min(100, (state.cookTimer / state.cookMaxTime) * 100);
+                $('cookProgressFill').style.width = percent + '%';
+                $('cookProgressText').textContent = Math.floor(percent) + '%';
+                renderUI();
+
+                if (state.cookTimer >= state.cookMaxTime) {
+                    clearInterval(state.cookInterval);
+                    state.cookInterval = null;
+                    finishCooking(purity);
+                }
+            }, 100);
+            renderUI();
+        }
+
+        function finishCooking(purity) {
+            state.cooking = false;
+            state.cookTimer = 0;
+            $('cookProgress').style.display = 'none';
+
+            // Джейси может накосячить
+            if (state.jesseMorale < 30 && Math.random() < 0.25) {
+                addLog('💥 ДЖЕЙСИ ОПРОКИНУЛ КОЛБУ! Потеряно 2 реагента!', 'bad');
+                state.reagents = Math.max(0, state.reagents - 2);
+                state.jesseMorale = Math.min(100, state.jesseMorale + 5);
+                renderUI();
+                document.querySelectorAll('.btn:not(#resetBtn)').forEach(b => b.disabled = false);
+                return;
+            }
+
+            // Доход
+            const income = getIncome(purity);
+            state.money += income;
+            state.totalEarned += income;
+            state.totalCooked += 1;
+
+            // Эго
+            state.ego = Math.min(100, state.ego + (purity > 80 ? 2 : 0));
+
+            // Полиция
+            const districtHeat = getDistrictHeat();
+            const timeMod = state.time === 'night' ? 0.5 : 1;
+            const heatAdded = Math.floor(districtHeat * timeMod);
+            state.heat += heatAdded;
+            state.market += heatAdded;
+
+            // Взятка
+            if (state.bribeLevel > 0) {
+                const reduction = Math.floor(state.bribeLevel * 2);
+                state.market = Math.max(0, state.market - reduction);
+            }
+
+            // Информаторы
+            const infoLevel = (state.shopItems.find(i => i.id === 'info')?.owned || 0);
+            if (infoLevel > 0) {
+                state.market = Math.max(0, state.market - infoLevel * 2);
+            }
+
+            // Джейси учится
+            state.jesseSkill = Math.min(100, state.jesseSkill + 0.3);
+
+            // Репутация
+            if (purity > 80) state.reputation = Math.min(100, state.reputation + 1);
+            if (purity < 40) state.reputation = Math.max(0, state.reputation - 2);
+
+            // Ход
+            state.turn += 1;
+            state.eventsSinceLast += 1;
+
+            // Смена времени
+            if (state.turn % 3 === 0) {
+                state.time = state.time === 'day' ? 'night' : 'day';
+            }
+
+            // События
+            if (state.eventsSinceLast >= 3) {
+                state.eventsSinceLast = 0;
+                triggerRandomEvent();
+            }
+
+            // День
+            if (state.turn % 5 === 0) {
+                state.day += 1;
+                const passive = Math.floor(state.reputation / 10);
+                if (passive > 0) {
+                    state.money += passive;
+                    addLog(`📊 Пассивный доход от репутации: +$${passive}`, 'good');
+                }
+            }
+
+            // Авто-варка
+            if (state.autoCook) {
+                state.autoCookTimer += 1;
+                if (state.autoCookTimer >= 3) {
+                    state.autoCookTimer = 0;
+                    if (state.reagents >= 2) {
+                        state.reagents -= 2;
+                        const autoIncome = Math.floor(getIncome(60) * 0.7);
+                        state.money += autoIncome;
+                        addLog(`🤖 Авто-варка сварила! +$${autoIncome}`, 'good');
+                    }
+                }
+            }
+
+            // Шестёрки приносят доход
+            state.henchmen.forEach(h => {
+                if (h.alive && h.stock > 0) {
+                    h.timer += 1;
+                    const interval = Math.max(1, 5 - h.level);
+                    if (h.timer >= interval) {
+                        h.timer = 0;
+                        const sale = Math.min(h.stock, 1 + Math.floor(h.level / 2));
+                        h.stock -= sale;
+                        const distMult = { poor: 0.7, middle: 1.0, rich: 1.5 };
+                        const baseIncome = Math.floor(sale * 30 * distMult[h.district] || 0.7);
+                        const commission = h.commission / 100;
+                        const net = Math.floor(baseIncome * (1 - commission));
+                        state.money += net;
+                        state.heat += h.risk;
+                        state.market += Math.floor(h.risk / 2);
+                        addLog(`👤 ${h.name} продал товар в ${h.district}! +$${net}`, 'good');
+                    }
+                }
+            });
+
+            // Советники дают бонусы
+            state.advisors.forEach(a => {
+                if (a.alive) {
+                    const bonus = Math.floor(Math.random() * 5);
+                    state.money += bonus;
+                }
+            });
+
+            // Здоровье
+            if (state.heat > 70) {
+                state.health = Math.max(0, state.health - 5);
+                if (state.health <= 0) {
+                    state.gameOver = true;
+                    addLog('💀 Ты умер от передозировки или болезни!', 'bad');
+                }
+            }
+
+            // Конкуренты
+            updateCompetitors();
+
+            // Проверка
+            checkGameOver();
+            checkQuests();
+            checkAchievements();
+            renderUI();
+            document.querySelectorAll('.btn:not(#resetBtn)').forEach(b => b.disabled = false);
+            addLog(`⚗️ Сварено! Чистота ${purity}%, +$${income}`, purity > 80 ? 'good' : '');
+        }
+
+        // ============================================================
+        //  КОНКУРЕНТЫ
+        // ============================================================
+        function updateCompetitors() {
+            state.competitors.forEach(c => {
+                if (!c.alive) return;
+                if (Math.random() < 0.3) {
+                    c.money += 20 + Math.floor(Math.random() * 30);
+                    c.heat += 2 + Math.floor(Math.random() * 5);
+                    if (c.heat > 80 && Math.random() < 0.2) {
+                        c.alive = false;
+                        addLog(`💀 Конкурент ${c.name} пойман полицией!`, 'important');
+                        state.influence += 2;
+                    }
+                }
+                if (Math.random() < 0.05 && c.district === state.district) {
+                    state.reputation = Math.max(0, state.reputation - 2);
+                    addLog(`⚠️ ${c.name} перехватил клиентов! Репутация -2`, 'bad');
+                }
+                // Шестёрки могут предать
+                state.henchmen.forEach(h => {
+                    if (h.alive && h.trust < 20 && Math.random() < 0.02) {
+                        h.alive = false;
+                        state.market += 15;
+                        addLog(`💔 ${h.name} предал и сдался полиции! +15 полиции!`, 'bad');
+                    }
+                });
+            });
+            // Проверка войн за районы
+            const districts = ['poor', 'middle', 'rich'];
+            districts.forEach(d => {
+                const myHench = state.henchmen.filter(h => h.alive && h.district === d).length;
+                const compHench = state.competitors.filter(c => c.alive && c.district === d).length;
+                if (myHench > compHench + 1) {
+                    state.influence += 1;
+                }
+            });
+        }
+
+        // ============================================================
+        //  СОБЫТИЯ
+        // ============================================================
+        function triggerRandomEvent() {
+            const events = [
+                { text: '🚨 Полиция устроила облаву! +15 полиции', effect: () => { state.market += 15; } },
+                { text: '📈 Цена на реагенты выросла! +$3', effect: () => { state.reagentPrice += 3; } },
+                { text: '📉 Цена на реагенты упала! -$2', effect: () => { state.reagentPrice = Math.max(5, state
+                        .reagentPrice - 2); } },
+                { text: '🤝 Крупный покупатель! +$50', effect: () => { state.money += 50; } },
+                { text: '💊 Джейси нашёл сырьё! +3 реагента', effect: () => { state.reagents += 3; } },
+                { text: '🔥 Соседи вызвали полицию! +10', effect: () => { state.market += 10; } },
+                { text: '⭐ Репутация выросла! +5', effect: () => { state.reputation = Math.min(100, state.reputation +
+                            5); } },
+                { text: '💔 Джейси расстроен. Мораль -10', effect: () => { state.jesseMorale = Math.max(0, state
+                            .jesseMorale - 10); } },
+                { text: '🧠 Ты понял суть! +1 очко навыка', effect: () => { state.skillPoints += 1; } },
+                { text: '💰 Инвестиция! +$30', effect: () => { state.money += 30; } },
+                { text: '🕵️ Полицейский информатор предупреждает! -10 полиции', effect: () => { state.market = Math
+                            .max(0, state.market - 10); } },
+                { text: '💥 Шестёрка подралась с конкурентом! -5 репутации', effect: () => { state.reputation = Math
+                            .max(0, state.reputation - 5); } },
+                { text: '📰 СМИ пишут о тебе! +10 влияния', effect: () => { state.influence += 10; } },
+            ];
+            const event = events[Math.floor(Math.random() * events.length)];
+            event.effect();
+            addLog(event.text, 'important');
+        }
+
+        // ============================================================
+        //  ДРУГИЕ ДЕЙСТВИЯ
+        // ============================================================
+        function buyReagents() {
+            if (state.gameOver || state.empire >= 100) return;
+            if (state.money < state.reagentPrice) {
+                addLog('❌ Не хватает денег!', 'bad');
+                return;
+            }
+            state.money -= state.reagentPrice;
+            state.reagents += 1;
+            state.heat += 1;
+            state.market += 1;
+            state.turn += 1;
+            renderUI();
+            addLog(`📦 Куплен 1 реагент за $${state.reagentPrice}`);
+            checkGameOver();
+        }
+
+        function cleanTraces() {
+            if (state.gameOver || state.empire >= 100) return;
+            const cost = 25;
+            if (state.money < cost) {
+                addLog('❌ Нужно $25', 'bad');
+                return;
+            }
+            state.money -= cost;
+            const reduction = 15 + Math.floor(state.jesseSkill / 10);
+            state.market = Math.max(0, state.market - reduction);
+            state.heat = Math.max(0, state.heat - reduction);
+            state.turn += 1;
+            renderUI();
+            addLog(`🧹 Следы заметены! -${reduction}`, 'good');
+            checkGameOver();
+        }
+
+        function bribePolice() {
+            if (state.gameOver || state.empire >= 100) return;
+            const cost = 40;
+            if (state.money < cost) {
+                addLog('❌ Нужно $40 на взятку', 'bad');
+                return;
+            }
+            state.money -= cost;
+            const reduction = 20 + Math.floor(Math.random() * 15);
+            state.market = Math.max(0, state.market - reduction);
+            state.heat = Math.max(0, state.heat - reduction);
+            state.turn += 1;
+            state.bribeLevel += 1;
+            renderUI();
+            addLog(`💵 Взятка дана! -${reduction} полиции`, 'good');
+            checkGameOver();
+        }
+
+        function motivateJesse() {
+            if (state.gameOver || state.empire >= 100) return;
+            if (state.money < 20) {
+                addLog('❌ Нужно $20', 'bad');
+                return;
+            }
+            state.money -= 20;
+            state.jesseMorale = Math.min(100, state.jesseMorale + 15);
+            state.jesseLoyalty = Math.min(100, state.jesseLoyalty + 5);
+            state.turn += 1;
+            renderUI();
+            addLog('💬 Джейси успокоился! Мораль +15', 'good');
+        }
+
+        function toggleAutoCook() {
+            if (state.gameOver || state.empire >= 100) return;
+            if (state.autoCook) {
+                state.autoCook = false;
+                addLog('🤖 Авто-варка отключена', 'important');
+                renderUI();
+                return;
+            }
+            if (state.money < 500) {
+                addLog('❌ Нужно $500 на авто-варку', 'bad');
+                return;
+            }
+            state.money -= 500;
+            state.autoCook = true;
+            addLog('🤖 Авто-варка куплена!', 'good');
+            renderUI();
+        }
+
+        function heal() {
+            if (state.gameOver || state.empire >= 100) return;
+            if (state.money < 50) {
+                addLog('❌ Нужно $50 на лечение', 'bad');
+                return;
+            }
+            if (state.health >= 100) {
+                addLog('✅ Ты здоров!', 'good');
+                return;
+            }
+            state.money -= 50;
+            state.health = Math.min(100, state.health + 30);
+            state.turn += 1;
+            addLog(`💉 Здоровье восстановлено до ${state.health}%`, 'good');
+            renderUI();
+        }
+
+        function setDistrict(district) {
+            if (state.gameOver || state.empire >= 100) return;
+            state.district = district;
+            renderUI();
+            addLog(`🏙️ Переехали в ${district} район`);
+        }
+
+        // ============================================================
+        //  GAME OVER
+        // ============================================================
+        function checkGameOver() {
+            if (state.market >= 100) {
+                state.gameOver = true;
+                addLog('💀 ПОЛИЦИЯ НАКРЫЛА! Игра окончена.', 'bad');
+                renderUI();
+                return true;
+            }
+            if (state.jesseLoyalty <= 0) {
+                state.gameOver = true;
+                addLog('💔 ДЖЕЙСИ ПРЕДАЛ!', 'bad');
+                renderUI();
+                return true;
+            }
+            if (state.health <= 0) {
+                state.gameOver = true;
+                addLog('💀 ТЫ УМЕР!', 'bad');
+                renderUI();
+                return true;
+            }
+            if (state.empire >= 100) {
+                addLog('🏆 ПОБЕДА! Империя построена!', 'good');
+                renderUI();
+                return true;
+            }
+            return false;
+        }
+
+        // ============================================================
+        //  СОХРАНЕНИЕ
+        // ============================================================
+        function saveGame() {
+            try {
+                const data = { ...state };
+                localStorage.setItem('chemicalEmpire_mega4', JSON.stringify(data));
+            } catch (e) {}
+        }
+
+        function loadGame() {
+            try {
+                const raw = localStorage.getItem('chemicalEmpire_mega4');
+                if (!raw) return false;
+                const data = JSON.parse(raw);
+                Object.assign(state, data);
+                renderUI();
+                addLog('💾 Загружено сохранение!', 'good');
+                return true;
+            } catch (e) { return false; }
+        }
+
+        function resetGame() {
+            if (confirm('Начать новую игру?')) {
+                localStorage.removeItem('chemicalEmpire_mega4');
+                location.reload();
+            }
+        }
+
+        // ============================================================
+        //  ПРИВЯЗКА КНОПОК
+        // ============================================================
+        $('cookBtn').addEventListener('click', startCooking);
+        $('buyBtn').addEventListener('click', buyReagents);
+        $('cleanBtn').addEventListener('click', cleanTraces);
+        $('bribeBtn').addEventListener('click', bribePolice);
+        $('motivateBtn').addEventListener('click', motivateJesse);
+        $('autoCookBtn').addEventListener('click', toggleAutoCook);
+        $('healBtn').addEventListener('click', heal);
+        $('resetBtn').addEventListener('click', resetGame);
+        $('hireHenchBtn').addEventListener('click', hireHenchman);
+        $('hireAdvisorBtn').addEventListener('click', hireAdvisor);
+
+        document.querySelectorAll('.map-district').forEach(el => {
+            el.addEventListener('click', () => setDistrict(el.dataset.dist));
+        });
+
+        // Вкладки
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                btn.classList.add('active');
+                document.getElementById(btn.dataset.tab).classList.add('active');
+            });
+        });
+
+        // Слайдер
+        document.getElementById('puritySlider').addEventListener('input', updatePreview);
+
+        // ============================================================
+        //  СТАРТ
+        // ============================================================
+        const loaded = loadGame();
+        if (!loaded) {
+            renderUI();
+            addLog('🧪 Новая игра! Построй свою империю.');
+            addLog('💡 Совет: начни с варки, нанимай шестёрок.');
+            addLog('🎯 Цель: накопи $5000 и купи автомойку!');
+            addLog('👥 Управляй шестёрками через вкладку ШЕСТЁРКИ');
+        }
+
+        setInterval(saveGame, 15000);
+
+        console.log('🧪 Химия Власти v4.0 МЕГА запущена!');
+        console.log('📊 Состояние:', state);
+        console.log('🎮 36 механик активны!');
+    </script>
+</body>
+  </html>
