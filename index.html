@@ -1163,7 +1163,7 @@
                     </div>
                 </div>
 
-                <!-- 👩 ЖИЗНЬ МАМЫ (чисто для прикола) -->
+                <!-- 👩 ЖИЗНЬ МАМЫ -->
                 <div class="settings-item" style="flex-direction:column; align-items:stretch; gap:8px; border-bottom: 2px solid #2f4f2f; padding-bottom: 16px; margin-bottom: 4px;">
                     <div style="display:flex; justify-content:space-between; align-items:center;">
                         <span class="label">👩 ЖИЗНЬ МАМЫ</span>
@@ -1263,7 +1263,7 @@
                     <label>Чистота: <span id="sliderVal">50</span>% (расход: <span id="reagentCost">2</span> | доход: $<span id="incomePreview">75</span>)</label>
                 </div>
 
-                <!-- МАССОВАЯ ВАРКА (новая кнопка) -->
+                <!-- МАССОВАЯ ВАРКА -->
                 <div class="cook-mode-selector" id="cookModeSelector">
                     <button class="cook-mode-btn active" data-mode="1">1x</button>
                     <button class="cook-mode-btn" data-mode="3">3x</button>
@@ -1423,7 +1423,7 @@
                     </div>
                 </div>
 
-                <!-- ЭКСПОРТ (новая вкладка) -->
+                <!-- ЭКСПОРТ -->
                 <div id="tabExport" class="tab-content">
                     <div style="font-size:10px;color:#5f7f5f;margin-bottom:6px;">
                         📦 Доступно для экспорта: <span id="exportGoodsCount">0</span> ед. товара
@@ -1460,7 +1460,6 @@
         //  СОСТОЯНИЕ ИГРЫ (v5.0)
         // ================================================================
         const state = {
-            // Базовое
             money: 200,
             reagents: 6,
             heat: 0,
@@ -1480,62 +1479,52 @@
             influence: 0,
             baseDistrict: 'poor',
 
-            // Джейси
             jesseMorale: 80,
             jesseSkill: 60,
             jesseLoyalty: 70,
 
-            // Статистика
             totalCooked: 0,
             totalEarned: 0,
             totalSpent: 0,
             gamesPlayed: 0,
 
-            // Авто-варка
             autoCook: false,
             autoCookTimer: 0,
 
-            // Лаборатория
             labLevel: 0,
             upgradeCosts: [150, 300, 600, 1200, 2500],
 
-            // Рынок
             reagentPrice: 10,
-
-            // Взятка
             bribeLevel: 0,
 
-            // Варка
             cooking: false,
             cookTimer: 0,
             cookMaxTime: 5,
             cookInterval: null,
-            cookMode: 1, // 1, 3, 5, 10, 'max'
+            cookMode: 1,
+            cookBatches: 0,
+            cookCurrentBatch: 0,
+            cookTotalIncome: 0,
+            cookTotalCooked: 0,
 
-            // Шестёрки
             henchmen: [],
             maxHenchmen: 10,
 
-            // Советники
             advisors: [],
             maxAdvisors: 3,
 
-            // Конкуренты
             competitors: [
                 { name: 'Гус', money: 300, reagents: 8, district: 'middle', heat: 20, alive: true, strength: 3 },
                 { name: 'Туко', money: 200, reagents: 5, district: 'poor', heat: 30, alive: true, strength: 2 },
                 { name: 'Лос Полос', money: 400, reagents: 10, district: 'rich', heat: 15, alive: true, strength: 4 },
             ],
 
-            // Бизнесы
             businesses: [],
             passiveIncome: 0,
 
-            // Точки варки
             points: [],
             managers: [],
 
-            // Чёрный рынок
             blackMarketItems: [
                 { name: '🎫 Фальшивые документы', cost: 800, effect: 'Снижает риск полиции на 20%', owned: false },
                 { name: '🔫 Оружие', cost: 500, effect: 'Защита от конкурентов', owned: false },
@@ -1544,7 +1533,6 @@
                 { name: '🕵️ Информатор', cost: 600, effect: 'Предупреждает о рейдах', owned: false },
             ],
 
-            // Экспорт
             exportDestinations: [
                 { name: '📍 Колорадо', type: 'штат', income: 1.2, risk: 5, repReq: 30, time: 3, unlocked: false },
                 { name: '📍 Техас', type: 'штат', income: 1.5, risk: 8, repReq: 40, time: 3, unlocked: false },
@@ -1561,8 +1549,9 @@
             exportAmount: 1,
             exportCooldown: 0,
             exportActive: false,
+            activeExport: null,
+            totalExported: 0,
 
-            // Магазин
             shopItems: [{
                 id: 'upgradeLab',
                 name: '⬆️ Апгрейд лабы',
@@ -1642,7 +1631,6 @@
                 desc: 'Предупреждает о рейдах -5% полиции'
             }, ],
 
-            // Квесты
             quests: [
                 { id: 'q1', name: 'Первая варка', desc: 'Свари 1 партию', done: false, reward: 50 },
                 { id: 'q2', name: 'Начинающий химик', desc: 'Свари 10 партий', done: false, reward: 100 },
@@ -1673,7 +1661,6 @@
                 { id: 'mission_saul', name: '👨‍⚖️ Миссия: Сол Гудман', desc: 'Организуй взятку судьи (500$)', done: false,
                     reward: 0 },
                 { id: 'mission_mike', name: '🔫 Миссия: Майк', desc: 'Убери проблемную шестёрку', done: false, reward: 0 },
-                // Квесты на экспорт
                 { id: 'export1', name: '🌍 Первый экспорт', desc: 'Отправь первую партию за границу', done: false,
                     reward: 300 },
                 { id: 'export2', name: '🌍 Международник', desc: 'Отправь товар в 3 разные страны', done: false,
@@ -1682,7 +1669,6 @@
                     reward: 1000 },
             ],
 
-            // Скиллы
             skills: {
                 chemistry: { level: 0, max: 5, name: 'Химия', desc: '➕ 5% к доходу' },
                 business: { level: 0, max: 5, name: 'Бизнес', desc: '➕ 5% к цене продажи' },
@@ -1691,7 +1677,6 @@
             },
             skillPoints: 0,
 
-            // Достижения
             achievements: {
                 money100: false,
                 money1000: false,
@@ -1727,13 +1712,11 @@
             gameOver: false,
             eventsSinceLast: 0,
 
-            // Мини-игра
             miniGameActive: false,
             miniGameTarget: 0,
             miniGameScore: 0,
             miniGameInterval: null,
 
-            // Настройки
             settings: {
                 music: true,
                 vibration: true,
@@ -1743,14 +1726,10 @@
                 momLife: 50,
             },
 
-            // Проблемы
             activeProblem: null,
             problemTimer: 0,
 
-            // Переезд
             moveCost: 2000,
-
-            // Счётчик игр
             gamesPlayed: 0,
             bestScore: 0,
         };
@@ -1898,23 +1877,19 @@
         }
 
         function updateSettingsUI() {
-            // Музыка
             const musicToggle = document.getElementById('settingsMusicToggle');
             if (state.settings.music) musicToggle.classList.add('active');
             else musicToggle.classList.remove('active');
 
-            // Вибрация
             const vibeToggle = document.getElementById('settingsVibrationToggle');
             if (state.settings.vibration) vibeToggle.classList.add('active');
             else vibeToggle.classList.remove('active');
 
-            // Громкость
             const slider = document.getElementById('settingsVolumeSlider');
             const valueEl = document.getElementById('settingsVolumeValue');
             slider.value = state.settings.volume || 60;
             valueEl.textContent = slider.value + '%';
 
-            // Тема
             const themeToggle = document.getElementById('settingsThemeToggle');
             if (state.settings.theme === 'dark') {
                 themeToggle.classList.add('active');
@@ -1928,12 +1903,10 @@
                 document.querySelector('.game').style.background = '#e0e0e0';
             }
 
-            // Автосохранение
             const autosaveToggle = document.getElementById('settingsAutosaveToggle');
             if (state.settings.autosave) autosaveToggle.classList.add('active');
             else autosaveToggle.classList.remove('active');
 
-            // Жизнь Мамы
             const momSlider = document.getElementById('settingsMomLifeSlider');
             const momValue = document.getElementById('settingsMomLifeValue');
             momSlider.value = state.settings.momLife || 50;
@@ -2003,10 +1976,9 @@
                 return;
             }
 
-            // Запускаем массовую варку
             state.cooking = true;
             state.cookTimer = 0;
-            state.cookMaxTime = batches * 2 + 2; // 2 секунды на партию + задержка
+            state.cookMaxTime = batches * 2 + 2;
             state.cookBatches = batches;
             state.cookCurrentBatch = 0;
             state.cookTotalIncome = 0;
@@ -2028,10 +2000,8 @@
                 $('cookProgressFill').style.width = percent + '%';
                 $('cookProgressText').textContent = Math.floor(percent) + '%';
 
-                // Каждые 2 секунды — завершаем одну партию
                 if (state.cookTimer >= (state.cookCurrentBatch + 1) * 2 + 0.5) {
                     if (state.cookCurrentBatch < state.cookBatches) {
-                        // Варим одну партию
                         const income = getIncome(purity);
                         state.money += income;
                         state.totalEarned += income;
@@ -2039,34 +2009,28 @@
                         state.cookTotalIncome += income;
                         state.cookTotalCooked += 1;
 
-                        // Тратим реагенты
                         state.reagents -= costPerBatch;
                         state.storage += costPerBatch;
                         state.totalSpent += costPerBatch;
 
-                        // Полиция
                         const districtHeat = getDistrictHeat();
                         const timeMod = state.time === 'night' ? 0.5 : 1;
                         const heatAdded = Math.floor(districtHeat * timeMod);
                         state.heat += heatAdded;
                         state.market += heatAdded;
 
-                        // Взятка
                         if (state.bribeLevel > 0) {
                             const reduction = Math.floor(state.bribeLevel * 2);
                             state.market = Math.max(0, state.market - reduction);
                         }
 
-                        // Информаторы
                         const infoLevel = (state.shopItems.find(i => i.id === 'info')?.owned || 0);
                         if (infoLevel > 0) {
                             state.market = Math.max(0, state.market - infoLevel * 2);
                         }
 
-                        // Джейси учится
                         state.jesseSkill = Math.min(100, state.jesseSkill + 0.3);
 
-                        // Репутация
                         if (purity > 80) state.reputation = Math.min(100, state.reputation + 1);
                         if (purity < 40) state.reputation = Math.max(0, state.reputation - 2);
 
@@ -2093,13 +2057,9 @@
             state.cookTimer = 0;
             $('cookProgress').style.display = 'none';
 
-            // Ход
             state.turn += state.cookBatches;
-
-            // События
             state.eventsSinceLast += state.cookBatches;
 
-            // Шестёрки продают товар
             state.henchmen.forEach(h => {
                 if (h.alive && h.stock > 0) {
                     h.timer += state.cookBatches;
@@ -2122,7 +2082,6 @@
                 }
             });
 
-            // Советники
             state.advisors.forEach(a => {
                 if (a.alive) {
                     const bonus = Math.floor(Math.random() * 5) * state.cookBatches;
@@ -2130,14 +2089,12 @@
                 }
             });
 
-            // Пассивный доход
             const passiveIncome = calculatePassiveIncome();
             if (passiveIncome > 0) {
                 state.money += passiveIncome * state.cookBatches;
                 addLog(`🏢 Пассивный доход: +$${passiveIncome * state.cookBatches}`, 'good');
             }
 
-            // Здоровье
             if (state.heat > 70) {
                 state.health = Math.max(0, state.health - 5 * state.cookBatches);
                 if (state.health <= 0) {
@@ -2146,16 +2103,18 @@
                 }
             }
 
-            // Конкуренты
             updateCompetitors();
 
-            // Проблемы
             if (state.turn % 8 === 0 && !state.activeProblem) {
                 triggerProblem();
             }
             updateProblems();
 
-            // Проверка
+            // Проверяем экспорт в пути
+            if (state.activeExport) {
+                updateExportCooldown();
+            }
+
             checkGameOver();
             checkQuests();
             checkAchievements();
@@ -2171,17 +2130,14 @@
         //  ЭКСПОРТ
         // ================================================================
         function updateExport() {
-            // Обновляем разблокировку направлений
             state.exportDestinations.forEach(dest => {
                 if (state.reputation >= dest.repReq) {
                     dest.unlocked = true;
                 }
             });
 
-            // Считаем доступный товар
             state.exportGoods = state.storage;
 
-            // Обновляем UI
             $('exportGoodsCount').textContent = state.exportGoods;
 
             const container = $('exportList');
@@ -2224,7 +2180,6 @@
                 return;
             }
 
-            // Отправляем товар
             state.storage -= amount;
             state.exportGoods -= amount;
             state.exportActive = true;
@@ -2232,7 +2187,6 @@
 
             addLog(`🚀 Отправлен экспорт в ${dest.name} (${amount} ед.), ждём ${state.exportCooldown} ходов...`, 'important');
 
-            // Создаём активный экспорт
             state.activeExport = {
                 dest: dest,
                 amount: amount,
@@ -2246,22 +2200,19 @@
             if (state.activeExport) {
                 state.activeExport.timeLeft -= 1;
                 if (state.activeExport.timeLeft <= 0) {
-                    // Экспорт прибыл
                     const dest = state.activeExport.dest;
                     const amount = state.activeExport.amount;
                     const income = Math.floor(amount * getIncome(50) * dest.income);
 
-                    // Риск
                     const riskRoll = Math.random() * 100;
                     if (riskRoll < dest.risk) {
-                        // Провал
                         addLog(`💀 Экспорт в ${dest.name} провален! Товар потерян!`, 'bad');
                         state.market += 20;
                         state.reputation = Math.max(0, state.reputation - 10);
                     } else {
                         state.money += income;
                         addLog(`✅ Экспорт в ${dest.name} успешен! +$${income}`, 'good');
-                        // Проверка квестов
+
                         const q1 = state.quests.find(q => q.id === 'export1');
                         if (q1 && !q1.done) { q1.done = true;
                             state.money += q1.reward;
@@ -2285,11 +2236,11 @@
                         }
                     }
                     state.activeExport = null;
+                    state.exportActive = false;
                     renderUI();
                 } else {
-                    addLog(`⏳ Экспорт в ${dest.name} ещё в пути... (${state.activeExport.timeLeft} ходов)`, 'important');
+                    renderUI();
                 }
-                renderUI();
             }
         }
 
@@ -2297,7 +2248,6 @@
         //  UI ОБНОВЛЕНИЕ
         // ================================================================
         function renderUI() {
-            // Ресурсы
             $('money').textContent = state.money;
             $('reagents').textContent = state.reagents;
             $('heat').textContent = state.heat;
@@ -2321,7 +2271,6 @@
             $('advisorCount').textContent = state.advisors.filter(a => a.alive).length;
             $('influenceDisplay').textContent = getInfluence();
 
-            // Джейси
             $('jesseMoraleFill').style.width = state.jesseMorale + '%';
             $('jesseLoyaltyFill').style.width = state.jesseLoyalty + '%';
             if (state.jesseMorale > 70) $('jesseStatus').textContent = '😊 Спокоен';
@@ -2330,37 +2279,17 @@
             $('jesseSkill').textContent = `Навык: ${Math.floor(state.jesseSkill)}%`;
             $('jesseLoyaltyText').textContent = `Лояльность: ${Math.floor(state.jesseLoyalty)}%`;
 
-            // Бизнесы
             renderBusinesses();
-
-            // Точки
             renderPoints();
-
-            // Шестёрки
             renderHenchmen();
-
-            // Магазин
             renderShop();
-
-            // Скиллы
             renderSkills();
-
-            // Квесты
             renderQuests();
-
-            // Достижения
             renderAchievements();
-
-            // Чёрный рынок
             renderBlackMarket();
-
-            // Экспорт
             updateExport();
-
-            // Проблемы
             renderProblem();
 
-            // Кнопки
             const gameOver = state.gameOver || state.empire >= 100;
             document.querySelectorAll('.btn:not(#resetBtn):not(#menuNewGame):not(#menuLoadGame):not(#menuStats):not(#menuSettings)')
                 .forEach(b => {
@@ -2385,7 +2314,6 @@
                 $('gameStatus').style.color = '#b7f0b7';
             }
 
-            // Кнопка варки
             const cookBtn = $('cookBtn');
             if (state.cooking) {
                 cookBtn.textContent = `⏳ ${Math.floor(state.cookTimer)}/${Math.floor(state.cookMaxTime)}с`;
@@ -2395,13 +2323,9 @@
                 cookBtn.disabled = gameOver || state.empire >= 100 || state.exportActive;
             }
 
-            // Мини-игра
             updateMiniGame();
-
-            // Слайдер
             updatePreview();
 
-            // Автосохранение
             if (state.settings.autosave) {
                 saveGame();
             }
@@ -2416,7 +2340,7 @@
         }
 
         // ================================================================
-        //  БИЗНЕСЫ (старый код)
+        //  БИЗНЕСЫ
         // ================================================================
         const businessList = [
             { name: '🏪 Ларёк', cost: 1000, income: 20 },
@@ -3524,23 +3448,26 @@
         }
 
         // ================================================================
-        //  GAME OVER
+        //  GAME OVER (исправленный)
         // ================================================================
         function checkGameOver() {
             if (state.market >= 100) {
                 state.gameOver = true;
+                localStorage.removeItem('chemicalEmpire_v5');
                 addLog('💀 ПОЛИЦИЯ НАКРЫЛА! Игра окончена.', 'bad');
                 renderUI();
                 return true;
             }
             if (state.jesseLoyalty <= 0) {
                 state.gameOver = true;
+                localStorage.removeItem('chemicalEmpire_v5');
                 addLog('💔 ДЖЕЙСИ ПРЕДАЛ!', 'bad');
                 renderUI();
                 return true;
             }
             if (state.health <= 0) {
                 state.gameOver = true;
+                localStorage.removeItem('chemicalEmpire_v5');
                 addLog('💀 ТЫ УМЕР!', 'bad');
                 renderUI();
                 return true;
@@ -3554,7 +3481,7 @@
         }
 
         // ================================================================
-        //  ГЛАВНОЕ МЕНЮ
+        //  ГЛАВНОЕ МЕНЮ (исправленное)
         // ================================================================
         function showMenu() {
             document.getElementById('menuScreen').classList.remove('hidden');
@@ -3579,7 +3506,9 @@
 
         function newGame() {
             if (confirm('Начать новую игру? Весь прогресс будет потерян.')) {
-                saveStats();
+                localStorage.removeItem('chemicalEmpire_v5');
+                localStorage.removeItem('eoc_bestScore');
+                localStorage.removeItem('eoc_gamesPlayed');
                 location.reload();
             }
         }
@@ -3587,10 +3516,46 @@
         function loadGame() {
             const saved = localStorage.getItem('chemicalEmpire_v5');
             if (saved) {
-                showGame();
-                loadGameData();
+                try {
+                    const data = JSON.parse(saved);
+                    if (data && data.gameOver === true) {
+                        localStorage.removeItem('chemicalEmpire_v5');
+                        alert('💀 Сохранение повреждено (Game Over). Начинаем новую игру!');
+                        location.reload();
+                        return;
+                    }
+                    showGame();
+                    loadGameData();
+                    return;
+                } catch (e) {
+                    alert('❌ Сохранение повреждено. Начинаем новую игру!');
+                    localStorage.removeItem('chemicalEmpire_v5');
+                    location.reload();
+                    return;
+                }
             } else {
-                alert('Нет сохранённой игры!');
+                alert('❌ Нет сохранённой игры!');
+            }
+        }
+
+        function loadGameData() {
+            try {
+                const raw = localStorage.getItem('chemicalEmpire_v5');
+                if (!raw) return false;
+                const data = JSON.parse(raw);
+                if (data.gameOver === true) {
+                    localStorage.removeItem('chemicalEmpire_v5');
+                    alert('💀 Эта игра уже завершена. Начни новую!');
+                    location.reload();
+                    return false;
+                }
+                Object.assign(state, data);
+                state.gameOver = false;
+                renderUI();
+                addLog('💾 Загружено сохранение!', 'good');
+                return true;
+            } catch (e) {
+                return false;
             }
         }
 
@@ -3608,32 +3573,17 @@
         }
 
         // ================================================================
-        //  СОХРАНЕНИЕ / ЗАГРУЗКА
+        //  СОХРАНЕНИЕ (исправленное)
         // ================================================================
         function saveGame() {
+            if (state.gameOver) {
+                localStorage.removeItem('chemicalEmpire_v5');
+                return;
+            }
             try {
                 const data = { ...state };
                 localStorage.setItem('chemicalEmpire_v5', JSON.stringify(data));
             } catch (e) {}
-        }
-
-        function loadGameData() {
-            try {
-                const raw = localStorage.getItem('chemicalEmpire_v5');
-                if (!raw) return false;
-                const data = JSON.parse(raw);
-                Object.assign(state, data);
-                renderUI();
-                addLog('💾 Загружено сохранение!', 'good');
-                return true;
-            } catch (e) { return false; }
-        }
-
-        function resetGame() {
-            if (confirm('Начать новую игру?')) {
-                localStorage.removeItem('chemicalEmpire_v5');
-                location.reload();
-            }
         }
 
         // ================================================================
@@ -3651,13 +3601,11 @@
         // ================================================================
         //  ПРИВЯЗКА КНОПОК
         // ================================================================
-        // Меню
         document.getElementById('menuNewGame').addEventListener('click', newGame);
         document.getElementById('menuLoadGame').addEventListener('click', loadGame);
         document.getElementById('menuStats').addEventListener('click', showStats);
         document.getElementById('menuSettings').addEventListener('click', openSettings);
 
-        // Настройки (окно)
         document.getElementById('settingsCloseBtn').addEventListener('click', closeSettings);
         document.getElementById('settingsOverlay').addEventListener('click', function(e) {
             if (e.target === this) closeSettings();
@@ -3694,7 +3642,6 @@
         });
         document.getElementById('settingsResetBtn').addEventListener('click', resetSettings);
 
-        // Игра
         document.getElementById('cookBtn').addEventListener('click', startMassCooking);
         document.getElementById('buyBtn').addEventListener('click', buyReagents);
         document.getElementById('cleanBtn').addEventListener('click', cleanTraces);
@@ -3725,7 +3672,6 @@
             }
         });
 
-        // Экспорт
         document.getElementById('exportIncBtn').addEventListener('click', () => {
             state.exportAmount = Math.min(state.exportAmount + 1, 20);
             renderUI();
@@ -3744,7 +3690,6 @@
             }
         });
 
-        // Карта
         document.querySelectorAll('.map-zone').forEach(zone => {
             zone.addEventListener('click', function(e) {
                 e.stopPropagation();
@@ -3820,7 +3765,6 @@
             });
         });
 
-        // Вкладки
         document.querySelectorAll('.tab-btn').forEach(btn => {
             btn.addEventListener('click', () => {
                 document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
@@ -3830,28 +3774,38 @@
             });
         });
 
-        // Слайдер
         document.getElementById('puritySlider').addEventListener('input', updatePreview);
-
-        // Режимы варки
         initCookModes();
 
         // ================================================================
         //  СТАРТ
         // ================================================================
         loadSettings();
+
+        // Проверяем битое сохранение
+        const saved = localStorage.getItem('chemicalEmpire_v5');
+        if (saved) {
+            try {
+                const data = JSON.parse(saved);
+                if (data && data.gameOver === true) {
+                    localStorage.removeItem('chemicalEmpire_v5');
+                }
+            } catch (e) {
+                localStorage.removeItem('chemicalEmpire_v5');
+            }
+        }
+
         showMenu();
 
-        // Автосохранение
         setInterval(() => {
             if (state.settings.autosave) {
                 saveGame();
             }
         }, 15000);
 
-        console.log('🧪 EMPIRE OF CHEM v5.0 МЕГА запущена!');
+        console.log('🧪 EMPIRE OF CHEM v5.0 МЕГА (исправленная) запущена!');
         console.log('📊 Состояние:', state);
-        console.log('🎮 Добавлены: массовая варка, экспорт, Чикаго, Индия, Жизнь Мамы!');
+        console.log('🎮 Добавлены: массовая варка, экспорт, Чикаго, Индия, Жизнь Мамы, исправлен Game Over!');
     </script>
 </body>
-                    </html>
+    </html>
