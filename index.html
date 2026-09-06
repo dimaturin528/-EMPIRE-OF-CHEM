@@ -1501,7 +1501,6 @@
             cookTimer: 0,
             cookMaxTime: 5,
             cookInterval: null,
-            cookMode: 1,
             cookBatches: 0,
             cookCurrentBatch: 0,
             cookTotalIncome: 0,
@@ -1814,6 +1813,20 @@
         // ================================================================
         const bgMusic = document.getElementById('bgMusic');
 
+        // Отключаем музыку, если вкладка неактивна
+        document.addEventListener('visibilitychange', function() {
+            if (document.hidden) {
+                if (bgMusic && !bgMusic.paused) {
+                    bgMusic.pause();
+                }
+            } else {
+                if (state.settings.music && bgMusic) {
+                    bgMusic.volume = state.settings.volume / 100;
+                    bgMusic.play().catch(() => {});
+                }
+            }
+        });
+
         function toggleMusic() {
             state.settings.music = !state.settings.music;
             if (state.settings.music) {
@@ -1828,7 +1841,7 @@
         }
 
         function updateMusic() {
-            if (state.settings.music) {
+            if (!document.hidden && state.settings.music) {
                 bgMusic.volume = state.settings.volume / 100;
                 bgMusic.play().catch(() => {});
             } else {
@@ -1927,21 +1940,24 @@
         }
 
         // ================================================================
-        //  МАССОВАЯ ВАРКА
+        //  МАССОВАЯ ВАРКА (исправленная)
         // ================================================================
-        let cookMode = 1;
+        let cookMode = 1; // 1, 3, 5, 10, 'max'
 
         function initCookModes() {
             document.querySelectorAll('.cook-mode-btn').forEach(btn => {
                 btn.addEventListener('click', function() {
                     document.querySelectorAll('.cook-mode-btn').forEach(b => b.classList.remove('active'));
                     this.classList.add('active');
+
                     const mode = this.dataset.mode;
                     if (mode === 'max') {
                         cookMode = 'max';
                     } else {
                         cookMode = parseInt(mode);
                     }
+
+                    addLog(`📊 Режим варки: ${mode === 'max' ? 'MAX (все реагенты)' : mode + 'x'}`, 'important');
                     renderUI();
                 });
             });
@@ -2110,7 +2126,6 @@
             }
             updateProblems();
 
-            // Проверяем экспорт в пути
             if (state.activeExport) {
                 updateExportCooldown();
             }
@@ -2289,6 +2304,18 @@
             renderBlackMarket();
             updateExport();
             renderProblem();
+
+            // Обновляем активный режим варки
+            document.querySelectorAll('.cook-mode-btn').forEach(btn => {
+                const mode = btn.dataset.mode;
+                if (mode === 'max' && cookMode === 'max') {
+                    btn.classList.add('active');
+                } else if (parseInt(mode) === cookMode) {
+                    btn.classList.add('active');
+                } else {
+                    btn.classList.remove('active');
+                }
+            });
 
             const gameOver = state.gameOver || state.empire >= 100;
             document.querySelectorAll('.btn:not(#resetBtn):not(#menuNewGame):not(#menuLoadGame):not(#menuStats):not(#menuSettings)')
@@ -3782,7 +3809,6 @@
         // ================================================================
         loadSettings();
 
-        // Проверяем битое сохранение
         const saved = localStorage.getItem('chemicalEmpire_v5');
         if (saved) {
             try {
@@ -3805,7 +3831,7 @@
 
         console.log('🧪 EMPIRE OF CHEM v5.0 МЕГА (исправленная) запущена!');
         console.log('📊 Состояние:', state);
-        console.log('🎮 Добавлены: массовая варка, экспорт, Чикаго, Индия, Жизнь Мамы, исправлен Game Over!');
+        console.log('🎮 Исправлены: массовая варка, музыка при выходе!');
     </script>
 </body>
     </html>
